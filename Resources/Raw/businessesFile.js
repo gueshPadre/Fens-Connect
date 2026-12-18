@@ -251,6 +251,26 @@ const PRECOOKED_BUSINESSES = [
         close: ['23:00', '23:00', '23:00', '23:00', '23:00', '23:00', '23:00']
     },
     {
+        name: 'Westcoast Bathhouse',
+        safeword: 'Burning Sauna',
+        alternativeExit: 'No',
+        imgSrc: 'https://pub-0c6f5b8a360c417e9ac2670079e7c2c9.r2.dev/Bathhouse_star.png',
+        lng: - 123.38316312208883,
+        lat: 48.42747225108379,
+        open: ['07:00', '07:00', '07:00', '07:00', '07:00', '07:00', '07:00'],
+        close: ['23:30', '23:30', '23:30', '23:30', '23:30', '23:30', '23:30']
+    },
+    {
+        name: 'Cafe Mexico',
+        safeword: 'Red Taco',
+        alternativeExit: 'Yes',
+        imgSrc: 'https://pub-0c6f5b8a360c417e9ac2670079e7c2c9.r2.dev/CafeMexico_star.png',
+        lng: - 123.36939604515712,
+        lat: 48.42828145132653,
+        open: ['15:00', '15:00', '15:00', '15:00', '15:00', '14:00', '14:00'],
+        close: ['23:00', '23:00', '23:00', '23:00', '23:00', '23:00', '23:00']
+    },
+    {
         name: 'Vancouver Art Gallery',
         safeword: '',
         alternativeExit: '',

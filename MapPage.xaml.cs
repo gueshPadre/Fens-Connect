@@ -128,8 +128,35 @@ public partial class MapPage : ContentPage
         public bool CloseFrnd { get; set; } = false;
         public string FullID { get; set; } = string.Empty;
 
+    }
+
+    public class SettingTree
+    {
+        public object? Head { get; set; } = null;
+        public List<object>? Children { get; set; } = new List<object>();
+
+        public void TurnOff()
+        {
+            Debug.WriteLine($"[XML] Turn Off");
+            if (Head is VisualElement headElement)
+            {
+                Debug.WriteLine($"[XML] Head: {Head}");
+                foreach (var child in Children!)
+                {
+                    Debug.WriteLine($"[XML] Child: {child.ToString()}");
+                    if (child is VisualElement childElement)
+                    {
+                        Debug.WriteLine($"Child: {child.ToString()} and is Visible? {childElement.IsVisible}");
+                        childElement.IsVisible = false;
+                    }
+                }
+            }
+        }
+
 
     }
+
+
 
     private readonly IFirebaseAuthService _authService;
     private F_FirestoreDB _db;
@@ -154,6 +181,8 @@ public partial class MapPage : ContentPage
     LocationMarkers? navigatingBusiness;     // the business that the user is currently navigating to, used to update the directions
 
     public static UserProfile? CurrentUser { get; private set; }
+
+    public SettingTree? CurrentSettingTree { get; private set; }
 
 
     private float maxAloneTimeBeforeNotification = 10f; // in seconds
@@ -277,6 +306,21 @@ public partial class MapPage : ContentPage
 
     protected override bool OnBackButtonPressed()
     {
+        if (LoginOrCreateOption.IsVisible)
+        {
+            LoginOrCreateOption.IsVisible = false;
+            return true;
+        }
+        if (UserProfileInfo.IsVisible)
+        {
+            UserProfileInfo.IsVisible = false;
+            return true;
+        }
+        if (SignupPopup.IsVisible)
+        {
+            SignupPopup.IsVisible = false;
+            return true;
+        }
         if (FriendsFound.IsVisible)
         {
             BackFromFriendsSearch(null, new EventArgs());
@@ -1003,6 +1047,11 @@ public partial class MapPage : ContentPage
     private async void OpenSettings(object? sender, TappedEventArgs e)
     {
         SettingsMenu.InputTransparent = false;
+        if (CurrentSettingTree == null)
+        {
+            CurrentSettingTree = new SettingTree();
+        }
+        CurrentSettingTree.Head = GeneralSettingsGrid;
         await SettingsMenu.TranslateToAsync(0, 0, 250, Easing.SinInOut);
     }
 
@@ -1015,12 +1064,22 @@ public partial class MapPage : ContentPage
 
     private async void OnCloseClicked(object? sender, EventArgs e)
     {
+        CloseActiveSettingMenu();
         await CloseSettingsMenu();
+    }
+
+    void CloseActiveSettingMenu()
+    {
+        if (CurrentSettingTree != null)
+        {
+            CurrentSettingTree.TurnOff();
+        }
+        CurrentSettingTree = null;
     }
 
     private async void ShowAloneOptions(object? sender, EventArgs e)
     {
-
+        CurrentSettingTree!.Children!.Add(AloneSettingsGrid);
         AloneSettingsGrid.IsVisible = true;
         await AloneSettingsGrid.TranslateToAsync(0, 0, 200, Easing.SinIn);
         GeneralSettingsGrid.IsVisible = false;
@@ -1036,12 +1095,6 @@ public partial class MapPage : ContentPage
         await AloneSettingsGrid.TranslateToAsync(0, 0, 200, Easing.SinIn);
         GeneralSettingsGrid.IsVisible = false;
     }
-
-    private async void ShowLocationForCloseFriendsOnAlertOptions(object? sender, EventArgs e)
-    {
-
-    }
-
 
     private async void BackFromAloneModeSettings(object? sender, EventArgs e)
     {
@@ -1212,11 +1265,11 @@ public partial class MapPage : ContentPage
                             $"?alternatives=true&geometries=geojson&language=en&overview=full&steps=true&access_token={Token}";
 
                         await Task.Delay(2000);     // wait 2 seconds to let time to see where homeboy is
-                    Debug.WriteLine($"[FCM] Friend wants to send an SOS");
-                    if (data.TryGetValue("fromName", out var frmName))
-                        await GetDirrectionsAsync(url, frmName);
-                    else
-                        await GetDirrectionsAsync(url, "A friend");
+                        Debug.WriteLine($"[FCM] Friend wants to send an SOS");
+                        if (data.TryGetValue("fromName", out var frmName))
+                            await GetDirrectionsAsync(url, frmName);
+                        else
+                            await GetDirrectionsAsync(url, "A friend");
                     }
                     // Received the alert but is not a close friend. 
 
@@ -1314,6 +1367,13 @@ public partial class MapPage : ContentPage
     {
         var pDN = FriendIDEntry.Text.Trim();
         var pCloseFriend = CloseFriendSwitch.IsToggled;
+
+        if (pDN == CurrentUser?.DisplayName)
+        {
+            var msg = $"You can't add yourself as a friend!";
+            await DisplayErrorMsgAfterFriendSearch(msg, true);
+            return;
+        }
 
         var pFoundPpl = await _db.SearchFriend(pDN, pCloseFriend);
 
@@ -1420,6 +1480,8 @@ public partial class MapPage : ContentPage
             UserProfileInfo.IsVisible = !UserProfileInfo.IsVisible;
             ProfileText.Text = $"Welcome {CurrentUser.DisplayName}";
         }
+        if (CurrentSettingTree != null && !CurrentSettingTree!.Children!.Contains(LoginOrCreateOption))
+            CurrentSettingTree!.Children!.Add(LoginOrCreateOption);
     }
 
     /// <summary>
@@ -1456,7 +1518,8 @@ public partial class MapPage : ContentPage
 
     private async void OpenLoginPopup(object? sender, EventArgs e)
     {
-        LoginPopup.IsVisible = true;
+        LoginOrCreateOption.IsVisible = true;
+        //LoginPopup.IsVisible = true;
         LoginOrCreateOption.IsVisible = false;
     }
 
@@ -1464,6 +1527,9 @@ public partial class MapPage : ContentPage
     {
         SignupPopup.IsVisible = true;
         LoginOrCreateOption.IsVisible = false;
+
+        if (CurrentSettingTree != null && !CurrentSettingTree!.Children!.Contains(SignupPopup))
+            CurrentSettingTree!.Children!.Add(SignupPopup);
     }
 
 
@@ -1480,7 +1546,7 @@ public partial class MapPage : ContentPage
 
             pUser = await _db.RetrieveUserInfo(userUid);
 
-            //await DisplayAlertAsync("Success", $"Logged in successfully! User ID: {userUid} and my email: {pUser.UserEmail}", "Got it");
+            await DisplayAlertAsync("Success", $"Logged in successfully!", "Got it");
 
             //SendSignupErrorMsg("Successful!! ", true);
         }
@@ -1493,7 +1559,7 @@ public partial class MapPage : ContentPage
 
         if (pUser.DisplayName != string.Empty)
         {
-            LoginPopup.IsVisible = false;
+            LoginOrCreateOption.IsVisible = false;
 
             CurrentUser = pUser;        // Update CurrentUser variable
             await UpdateAppToProfile(pUser);
@@ -1520,7 +1586,7 @@ public partial class MapPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlertAsync("Already Signed", $"{ex.Message}", "kk");
+            await DisplayAlertAsync("Already Signed in", $"{ex.Message}", "kk");
 
             pId = await _authService.GetEmailPasswordAsync(SignupEmailEntry.Text, SignupPasswordEntry.Text);
             needToUpdate = true;
@@ -1531,6 +1597,11 @@ public partial class MapPage : ContentPage
             DisplayName = DisplayNameEntry.Text,
             UserEmail = SignupEmailEntry.Text,
             UserLocation = new GeoPoint(currentLoc.Latitude, currentLoc.Longitude),
+            UserSettings = new Dictionary<string, bool>()
+            {
+                [MapPage.UserProfile.ALERTS_SHOWN_TO_FRIENDS_KEY] = true,
+                [MapPage.UserProfile.LOCATION_CLOSE_FRIEND_ONLY_KEY] = true
+            }
         };
 
         currentFirebaseUserId = pId;
@@ -1541,9 +1612,9 @@ public partial class MapPage : ContentPage
 
         SignupPopup.IsVisible = false;
 
-        if (needToUpdate)
-            await UpdateAppToProfile(pNewProf);
         CurrentUser = pNewProf;
+        await UpdateAppToProfile(pNewProf);
+        //CurrentUser = pNewProf;
 
     }
 
@@ -1799,10 +1870,13 @@ public partial class MapPage : ContentPage
         //AloneSettingsProfileImage.IsVisible = false;
 
         ProfileDisplayShow.Text = $"Your display Name: \n{_userProf.DisplayName}";
-        ProfileIDShow.Text = $"Your ID: \n{currentFirebaseUserId}";
+        ProfileIDShow.Text = $"Your ID: \n{currentFirebaseUserId.Substring(0,12)}";
         ProfileEmailShow.Text = $"Your Email: \n{_userProf.UserEmail}";
 
-        alertsShownToFriendsCheckmark.IsVisible = CurrentUser!.UserSettings[UserProfile.ALERTS_SHOWN_TO_FRIENDS_KEY];
+        if (CurrentUser!.UserSettings.ContainsKey(UserProfile.ALERTS_SHOWN_TO_FRIENDS_KEY))
+        {
+            alertsShownToFriendsCheckmark.IsVisible = CurrentUser!.UserSettings[UserProfile.ALERTS_SHOWN_TO_FRIENDS_KEY];
+        }
 
         FriendsListCollection.Clear();      // reset the friends list collection to avoid duplicates
         //Friends

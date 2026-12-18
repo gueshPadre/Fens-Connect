@@ -1516,15 +1516,115 @@
             x:Name="LoginOrCreateOption"
             Grid.Row="0"
             Grid.RowSpan="4"
-            BackgroundColor = "Azure"
+            BackgroundColor = "#E8F4E9"
             HorizontalOptions="Center"
             VerticalOptions="Center"
             StrokeShape="RoundRectangle 12"
             IsVisible="False"
             WidthRequest="250"
-            HeightRequest="150">
+            HeightRequest="350">
 
             <Grid
+                RowDefinitions="Auto, *, Auto">
+
+                <Label
+                Padding="0,20,0,0"
+                x:Name="LoginMsgTxt"
+                Grid.Row="0"
+                Grid.ColumnSpan="2"
+                Text="Welcome Back!"
+                FontSize="18"
+                FontAttributes="Bold"
+                HorizontalTextAlignment="Center"
+                TextColor="DarkBlue"/>
+
+                <VerticalStackLayout
+                    Grid.Row="1"
+                    Padding="5,20,0,0"
+                    Spacing="30">
+                    <VerticalStackLayout
+                    Spacing="0">
+                        <Label
+                        Text="Email"
+                        FontSize="18"
+                        TextColor="DarkBlue"/>
+                        <Label
+                        Text="The email you signed up with."
+                        FontSize="8"
+                        LineBreakMode="WordWrap"
+                        TextColor="DarkBlue"/>
+                        <Entry
+                        x:Name="LoginEmailEntry"
+                        Placeholder="Enter your email"
+                        PlaceholderColor="DimGrey"
+                        FontSize="14"
+                        TextColor="Black"
+                        Background="LemonChiffon"
+                        HorizontalOptions="Start"
+                        WidthRequest="170"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout
+                        Spacing="0">
+                        <Label
+                    Text="Password"
+                    FontSize="18"
+                    TextColor="DarkBlue"/>
+                        <Label
+                    Text="The password you signed up with"
+                    FontSize="8"
+                    LineBreakMode="WordWrap"
+                    TextColor="DarkBlue"/>
+                        <Entry
+                    x:Name="LoginPasswordEntry"
+                    Placeholder="Enter your password"
+                    PlaceholderColor="DimGrey"
+                    FontSize="16"
+                    TextColor="Black"
+                    Background="LemonChiffon"
+                    HorizontalOptions="Start"
+                    IsPassword="True"
+                    HeightRequest="40"
+                    WidthRequest="240"/>
+                    </VerticalStackLayout>
+
+
+                </VerticalStackLayout>
+
+                <VerticalStackLayout
+                    Grid.Row="2"
+                    Spacing="5">
+                    <Button
+                    Text="Login"
+                    WidthRequest="230"
+                    FontSize="12"
+                    BackgroundColor="#3ab54a"
+                    Clicked="OnLoginButtonClicked"/>
+
+                    <HorizontalStackLayout
+                    HorizontalOptions="Center"    
+                    Grid.Row="2"
+                        Spacing="5">
+                        <Label
+                    Padding="0,0,0,20"
+                    Text="Don't have an account?"
+                    FontSize="8"
+                    TextColor="DarkBlue"
+                    HorizontalOptions="Center"/>
+                        <Label 
+                        Text="Sign up here"
+                        FontSize="8"
+                        TextColor="Blue"
+                        TextDecorations="Underline">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OpenSignupPopup"/>
+                            </Label.GestureRecognizers>
+                            
+                        </Label>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Grid>
+            <!--<Grid
                 RowDefinitions="*,*"
                 VerticalOptions="Center"
                 RowSpacing="50">
@@ -1532,7 +1632,7 @@
                 x:Name="LoginMsgTxt"
                 Grid.Row="0"
                 Grid.ColumnSpan="2"
-                Text="Welcome in the community!"
+                Text="Join the community!"
                 FontSize="12"
                 FontAttributes="Bold"
                 HorizontalTextAlignment="Center"
@@ -1558,14 +1658,14 @@
 
                 </HorizontalStackLayout>
 
-            </Grid>
+            </Grid>-->
 
         </Border>
 
 
 
         <!--LOGIN POPUP-->
-        <Border
+        <!--<Border
             x:Name="LoginPopup"
             Grid.Row="0"
             Grid.RowSpan="4"
@@ -1645,7 +1745,7 @@
 
             </Grid>
 
-        </Border>
+        </Border>-->
 
         <!--SIGNUP POPUP-->
         <Border
@@ -1766,11 +1866,12 @@
 
                 </VerticalStackLayout>
                 <Button
-                        Grid.Row="2"
+                    Grid.Row="2"
                     Text="Signup"
-                    WidthRequest="80"
+                    WidthRequest="150"
                     FontSize="12"
                     BackgroundColor="#3ab54a"
+                    Margin="0,0,0,40"
                     Clicked="OnCreateProfileClicked"/>
 
             </Grid>
